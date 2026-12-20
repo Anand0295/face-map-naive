@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Camera, RotateCcw, Upload } from 'lucide-react';
+import { Camera, Layers, RotateCcw, Upload } from 'lucide-react';
 import {
   DEMO_FACE_MAP,
   computeFullFaceAnalysis,
@@ -9,6 +9,7 @@ import {
   type FullFaceMap,
   type ScanSector,
 } from './utils/faceLandmarker';
+import { runInBrowserDepthMap } from './utils/depthEngine';
 import { FaceIdRing } from './components/FaceIdRing';
 
 type InputMode = 'demo' | 'camera' | 'upload';
@@ -60,9 +61,13 @@ export function App() {
   const [demoYaw, setDemoYaw] = useState(0);
   const [demoPitch, setDemoPitch] = useState(0);
   const [uploadedUrl, setUploadedUrl] = useState<string | null>(null);
+  const [depthOverlayUrl, setDepthOverlayUrl] = useState<string | null>(null);
+  const [isDepthLoading, setIsDepthLoading] = useState(false);
   const [scanStatus, setScanStatus] = useState('Move your head slowly to complete the Face ID circle.');
 
   const videoRef = useRef<HTMLVideoElement | null>(null);
+  const demoImgRef = useRef<HTMLImageElement | null>(null);
+  const uploadImgRef = useRef<HTMLImageElement | null>(null);
   const overlayCanvasRef = useRef<HTMLCanvasElement | null>(null);
   const uploadInputRef = useRef<HTMLInputElement | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
@@ -194,6 +199,33 @@ export function App() {
     setFaceMap((prev) => ({ ...prev, yawDeg: nextYaw, pitchDeg: nextPitch }));
   };
 
+  const handleToggle3DDepth = async () => {
+    if (depthOverlayUrl) {
+      setDepthOverlayUrl(null);
+      setScanStatus('Switched back to 478-point landmark view.');
+      return;
+    }
+    const source =
+      inputMode === 'camera'
+        ? videoRef.current
+        : inputMode === 'upload'
+        ? uploadImgRef.current
+        : demoImgRef.current;
+    if (!source) return;
+
+    setIsDepthLoading(true);
+    setScanStatus('Loading in-browser Depth Anything V2 (24/7 $0 WebGPU/WASM)...');
+    try {
+      const res = await runInBrowserDepthMap(source);
+      setDepthOverlayUrl(res.previewDataUrl);
+      setScanStatus(`Mapped ${res.pointCount.toLocaleString()} 3D depth points in-browser.`);
+    } catch {
+      setScanStatus('Depth Anything V2 failed on cross-origin demo image — upload a photo or use Live Scan.');
+    } finally {
+      setIsDepthLoading(false);
+    }
+  };
+
   const totalTicks = 44;
   const filledTicks = Math.round((faceMap.harmonyScore / 100) * totalTicks);
   const getTickColor = (idx: number) => {
@@ -250,8 +282,23 @@ export function App() {
 
             <button
               type="button"
+              onClick={handleToggle3DDepth}
+              disabled={isDepthLoading}
+              className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium transition cursor-pointer ${
+                depthOverlayUrl
+                  ? 'bg-[#0891B2] text-white'
+                  : 'bg-white border border-[#E5E7EB] text-[#111827] hover:bg-[#F9FAFB]'
+              }`}
+            >
+              <Layers className="h-3.5 w-3.5" />
+              {isDepthLoading ? 'Mapping...' : depthOverlayUrl ? '3D Depth On' : '3D Depth'}
+            </button>
+
+            <button
+              type="button"
               onClick={() => {
                 stopCamera();
+                setDepthOverlayUrl(null);
                 setInputMode('demo');
                 setCapturedSectors({ center: true, left: false, right: false, up: false, down: false });
                 setDemoYaw(0);
@@ -291,11 +338,13 @@ export function App() {
                     />
                   )}
                   {inputMode === 'upload' && uploadedUrl && (
-                    <img src={uploadedUrl} alt="Uploaded face" className="h-full w-full object-cover" />
+                    <img ref={uploadImgRef} src={uploadedUrl} alt="Uploaded face" className="h-full w-full object-cover" />
                   )}
                   {inputMode === 'demo' && (
                     <>
                       <img
+                        ref={demoImgRef}
+                        crossOrigin="anonymous"
                         src={STUDIO_PORTRAIT_URL}
                         alt="Face scan"
                         className="h-full w-full object-cover"
@@ -352,6 +401,14 @@ export function App() {
                     height={320}
                     className="pointer-events-none absolute inset-0 h-full w-full"
                   />
+
+                  {depthOverlayUrl && (
+                    <img
+                      src={depthOverlayUrl}
+                      alt="3D Depth Anything V2 overlay"
+                      className="pointer-events-none absolute inset-0 h-full w-full object-cover mix-blend-screen"
+                    />
+                  )}
                 </div>
               </div>
             </div>
