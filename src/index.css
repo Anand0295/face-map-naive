@@ -1,18 +1,8 @@
 @import "tailwindcss";
 
-:root {
-  --naive-bg: #f6f6f3;
-  --naive-surface: #f9f9a3;
-  --naive-ink: #321811;
-  --naive-accent: #0889e9;
-  --naive-green: #1bad21;
-  --naive-red: #aa413e;
-  --naive-pink: #c98eb7;
-}
-
 body {
-  background-color: var(--naive-bg);
-  color: var(--naive-ink);
+  background: linear-gradient(135deg, #f3f5fa 0%, #f7f4fb 50%, #f1f6fa 100%);
+  color: #18181b;
   font-family: "Space Grotesk", -apple-system, BlinkMacSystemFont, sans-serif;
   margin: 0;
   -webkit-font-smoothing: antialiased;
@@ -24,26 +14,4 @@ body {
 
 .font-mono-naive {
   font-family: "JetBrains Mono", monospace;
-}
-
-/* Hard crisp Naive Design ink borders — no soft shadows, no blur */
-.naive-box {
-  border: 2.5px solid #321811;
-  background-color: #ffffff;
-}
-
-.naive-box-yellow {
-  border: 2.5px solid #321811;
-  background-color: #f9f9a3;
-}
-
-.naive-offset-btn {
-  border: 2.5px solid #321811;
-  box-shadow: 4px 4px 0px #321811;
-  transition: transform 80ms ease, box-shadow 80ms ease;
-}
-
-.naive-offset-btn:active {
-  transform: translate(2px, 2px);
-  box-shadow: 2px 2px 0px #321811;
 }
