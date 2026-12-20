@@ -1,0 +1,9 @@
+fastapi
+uvicorn
+insightface
+onnxruntime
+transformers
+torch
+pillow
+numpy
+python-multipart
