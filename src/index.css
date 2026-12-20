@@ -1,17 +1,9 @@
 @import "tailwindcss";
 
 body {
-  background: linear-gradient(135deg, #f3f5fa 0%, #f7f4fb 50%, #f1f6fa 100%);
-  color: #18181b;
-  font-family: "Space Grotesk", -apple-system, BlinkMacSystemFont, sans-serif;
+  background: linear-gradient(135deg, #eef2fa 0%, #f5effa 50%, #eef6fa 100%);
+  color: #111827;
+  font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
   margin: 0;
   -webkit-font-smoothing: antialiased;
-}
-
-.font-display-quirky {
-  font-family: "Fredoka", sans-serif;
-}
-
-.font-mono-naive {
-  font-family: "JetBrains Mono", monospace;
 }
