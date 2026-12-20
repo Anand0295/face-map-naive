@@ -13,14 +13,13 @@ const SECTOR_ANGLE_RANGES: Array<{ sector: ScanSector; startDeg: number; endDeg:
 ];
 
 export function FaceIdRing({ capturedSectors, activeSector }: FaceIdRingProps) {
-  const totalTicks = 36;
+  const totalTicks = 72;
   const ticks = Array.from({ length: totalTicks }, (_, idx) => {
     const angleDeg = (idx * 360) / totalTicks - 90;
     const rad = (angleDeg * Math.PI) / 180;
-    const rOuter = 176;
     const rInner = 160;
+    const rOuterBase = 174;
 
-    // Map tick angle to a sector
     let sector: ScanSector = 'center';
     for (const seg of SECTOR_ANGLE_RANGES) {
       if (angleDeg >= seg.startDeg && angleDeg < seg.endDeg) {
@@ -29,16 +28,18 @@ export function FaceIdRing({ capturedSectors, activeSector }: FaceIdRingProps) {
       }
     }
 
-    const isDone = capturedSectors[sector] || (capturedSectors.center && idx % 3 === 0);
+    const isDone = capturedSectors[sector];
     const isCurrent = activeSector === sector;
 
+    const rOuter = isDone ? rOuterBase + 3 : isCurrent ? rOuterBase + 5 : rOuterBase;
     const x1 = 190 + Math.cos(rad) * rInner;
     const y1 = 190 + Math.sin(rad) * rInner;
-    const x2 = 190 + Math.cos(rad) * (isCurrent ? rOuter + 4 : rOuter);
-    const y2 = 190 + Math.sin(rad) * (isCurrent ? rOuter + 4 : rOuter);
+    const x2 = 190 + Math.cos(rad) * rOuter;
+    const y2 = 190 + Math.sin(rad) * rOuter;
 
-    const stroke = isDone ? '#1BAD21' : isCurrent ? '#0889E9' : '#321811';
-    const opacity = isDone || isCurrent ? 1 : 0.25;
+    const stroke = isDone ? '#22C55E' : isCurrent ? '#06B6D4' : '#CBD5E1';
+    const opacity = isDone || isCurrent ? 1 : 0.45;
+    const filter = isDone || isCurrent ? 'url(#faceid-glow)' : undefined;
 
     return (
       <line
@@ -48,9 +49,10 @@ export function FaceIdRing({ capturedSectors, activeSector }: FaceIdRingProps) {
         x2={x2}
         y2={y2}
         stroke={stroke}
-        strokeWidth={isDone ? 4.5 : 3}
-        strokeLinecap="square"
+        strokeWidth={isDone || isCurrent ? 3 : 2.2}
+        strokeLinecap="round"
         opacity={opacity}
+        filter={filter}
       />
     );
   });
@@ -58,9 +60,43 @@ export function FaceIdRing({ capturedSectors, activeSector }: FaceIdRingProps) {
   return (
     <svg
       viewBox="0 0 380 380"
-      className="pointer-events-none absolute inset-0 h-full w-full"
-      aria-label="Apple Face ID style head tilt progress ring"
+      className="pointer-events-none absolute inset-0 h-full w-full z-20"
+      aria-label="Apple Face ID glowing progress ring"
     >
+      <defs>
+        <filter id="faceid-glow" x="-30%" y="-30%" width="160%" height="160%">
+          <feGaussianBlur stdDeviation="2.8" result="blur" />
+          <feMerge>
+            <feMergeNode in="blur" />
+            <feMergeNode in="SourceGraphic" />
+          </feMerge>
+        </filter>
+      </defs>
+
+      {/* Subtle Apple Face ID 3D meridian/equator scan arcs */}
+      <ellipse
+        cx="190"
+        cy="190"
+        rx="148"
+        ry="34"
+        fill="none"
+        stroke="#22D3EE"
+        strokeWidth="1.5"
+        strokeOpacity="0.35"
+        filter="url(#faceid-glow)"
+      />
+      <ellipse
+        cx="190"
+        cy="190"
+        rx="34"
+        ry="148"
+        fill="none"
+        stroke="#22D3EE"
+        strokeWidth="1.5"
+        strokeOpacity="0.35"
+        filter="url(#faceid-glow)"
+      />
+
       {ticks}
     </svg>
   );
