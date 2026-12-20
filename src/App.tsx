@@ -398,7 +398,7 @@ export function App() {
             <div className="flex items-center justify-between">
               <span className="text-sm font-medium text-[#111827]">Analyze Result</span>
               <span className="rounded-lg bg-white border border-[#E5E7EB] px-2.5 py-1 text-xs font-medium text-[#111827]">
-                Good
+                Good 🥰
               </span>
             </div>
 

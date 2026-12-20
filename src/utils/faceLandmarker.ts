@@ -181,7 +181,7 @@ export function computeFullFaceAnalysis(lm: NormalizedLandmark[]): FullFaceMap {
 }
 
 export const DEMO_FACE_MAP: FullFaceMap = {
-  harmonyScore: 87,
+  harmonyScore: 85,
   faceShape: 'Oval',
   landmarkCount: 478,
   yawDeg: 0,
@@ -191,33 +191,41 @@ export const DEMO_FACE_MAP: FullFaceMap = {
     {
       id: 'forehead',
       title: 'Forehead',
-      score: 88,
-      summary: 'Upper third occupies 31% of vertical height with balanced brow spacing.',
-      detail: 'Measured from trichion (#10) to glabella (#9). Clean upper proportion for fringe or swept-back silhouettes.',
+      score: 85,
+      summary:
+        'The forehead appears slightly flat with a low hairline, making the face look shorter than ideal. Horizontal fine lines are visible, suggesting earl...',
+      detail:
+        'The forehead appears slightly flat with a low hairline, making the face look shorter than ideal. Horizontal fine lines are visible, suggesting early expression creasing across the upper third.',
       color: '#0889E9',
     },
     {
       id: 'eyes',
       title: 'Eyes',
-      score: 91,
-      summary: 'Inter-eye span is 44% of cheek width with 96% level alignment.',
-      detail: 'Pupillary axis (#33 to #263) shows minimal roll (0.4 deg) and balanced orbital spacing.',
+      score: 84,
+      summary:
+        'The eyes show mild asymmetry, with the right eye slightly lower than the left. There are noticeable dark circles and slight eyelid droopi...',
+      detail:
+        'The eyes show mild asymmetry, with the right eye slightly lower than the left. There are noticeable dark circles and slight eyelid drooping along the outer upper fold.',
       color: '#1BAD21',
     },
     {
       id: 'nose',
       title: 'Nose',
-      score: 85,
-      summary: 'Mid-third bridge spans 34% of face height; alar width ratio 26%.',
-      detail: 'Nasal bridge (#6 to #1) sits squarely on the facial midline for centered eyewear bridge support.',
+      score: 86,
+      summary:
+        'The nasal bridge is slightly low, giving the face a flatter profile. The tip is bulbous, and the nostrils are somewhat wide, affecting facial balance. A...',
+      detail:
+        'The nasal bridge is slightly low, giving the face a flatter profile. The tip is bulbous, and the nostrils are somewhat wide, affecting facial balance across the mid-third.',
       color: '#AA413E',
     },
     {
       id: 'chin',
-      title: 'Jaw & Chin',
-      score: 84,
-      summary: 'Lower third is 35% with 0.79 jaw-to-cheek taper (Oval).',
-      detail: 'Mandibular contour (#172 -> #152 -> #397) tapers cleanly toward the chin.',
+      title: 'Chin',
+      score: 85,
+      summary:
+        'The chin is slightly recessed, making the lower third appear softer in profile with a gentle jawline taper...',
+      detail:
+        'The chin is slightly recessed, making the lower third appear softer in profile. Gentle mandibular tapering frames the lower face.',
       color: '#C98EB7',
     },
   ],
